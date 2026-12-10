@@ -364,6 +364,33 @@ To send by means of not-containerized grpc_cli:
 GRPC_DEFAULT_SSL_ROOTS_FILE_PATH="$CA_CERT" grpc_cli --json_input --json_output --channel_creds_type=ssl --ssl_client_cert="$CLIENT_CERT" --ssl_client_key="$CLIENT_KEY" call $BRIDGE_ADDR ListAioControllers "{}"
 ```
 
+## EVPN bridge
+
+Besides the storage bridge, the repository contains an EVPN bridge for the Intel E2000 IPU, built from `cmd/evpn`. It serves the OPI EVPN gateway APIs (logical bridge, bridge port, VRF and SVI) and the inventory API over gRPC on port 50151 by default and an HTTP gateway on port 8082. It requires a running Redis instance and takes its settings from a YAML config file (see [config-intel-e2000.yaml](config-intel-e2000.yaml) for an example).
+
+To build the binary execute
+
+```bash
+go build -v -o /opi-intel-bridge-evpn ./cmd/evpn
+```
+
+or `make build-evpn`. To run it
+
+```bash
+/opi-intel-bridge-evpn -c config-intel-e2000.yaml
+```
+
+The following command line flags are available. The values from the config file are overridden by the flags.
+
+| Flag         | Default        | Description                                        |
+| ------------ | -------------- | -------------------------------------------------- |
+| -c, --config | config.yaml    | config file path                                   |
+| --grpcport   | 50151          | The gRPC server port                               |
+| --httpport   | 8082           | The HTTP server port                               |
+| --tlsfiles   |                | TLS files in server_cert:server_key:ca_cert format |
+| --dbaddress  | 127.0.0.1:6379 | db address in ip_address:port format               |
+| --database   | redis          | Database connection string                         |
+
 ## I Want To Contribute
 
 This project welcomes contributions and suggestions.  We are happy to have the Community involved via submission of **Issues and Pull Requests** (with substantive content or even just fixes). We are hoping for the documents, test framework, etc. to become a community process with active engagement.  PRs can be reviewed by any number of people, and a maintainer may accept.
